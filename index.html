@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Una carta para ti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --fondo: #604f4a;
+    --sobre: #e8b4a8;
+    --sobre-lado: #dea093;
+    --solapa: #d68f82;
+    --interior: #a9645c;
+    --papel: #fffdf7;
+    --tinta: #33272a;
+    --sello: #9e2a3b;
+  }
+
+  .sobre2 {
+      --sobre: #4A5D4E;       /* Frente inferior */
+      --sobre-lado: #3E4F42;  /* Triángulos laterales / sombra */
+      --solapa: #566B5A;      /* Solapa superior (un poquito más clara) */
+      --sello: #C5A059;       /* Sello dorado elegante */
+   }
+
+    .sobre3 {
+      --sobre: #EDE3D2;       /* Frente inferior */
+      --sobre-lado: #DFD2BC;  /* Triángulos laterales / sombra */
+      --solapa: #F5EEE1;      /* Solapa superior (más luminosa) */
+      --sello: #b8924a;
+    }
+
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    padding-bottom: 12vh;
+    flex-direction: column;
+    align-items:center;
+    justify-content: end;
+    background-color: #34251f;
+    background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23r)' opacity='.12'/%3E%3C/svg%3E"),
+    radial-gradient(circle at center, #725749 0%, #321f168c 75%);
+    font-family: Georgia, "Times New Roman", serif;
+    overflow: hidden;
+  }
+
+    .nieve { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+    .nieve i {
+      position: absolute;
+      top: -10px;
+      border-radius: 50%;
+      background: #e8c97a;
+      box-shadow: 0 0 6px #e8c97a;
+      animation: caer linear infinite;
+    }
+    @keyframes caer {
+      to { transform: translate(30px, 110vh); }
+    }
+
+  /* Constanza */
+  .background { 
+    width: 100%;
+    height:fit-content;
+    z-index: -1;
+    position: absolute;
+    top: 8vh;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+  }
+
+  .background .name{
+    width: 100%;
+    text-align: center;
+    font-size: 340px;
+    font-family: "Pinyon Script", cursive;
+    font-weight: 400;
+    font-style: bold;
+    color: #eee9e8;
+    text-transform: capitalize;
+    opacity: 77%;
+  }
+
+  .background .under-title{
+    font-size: 43px;
+    font-family: "Pinyon Script", cursive;
+    font-weight: 400;
+    font-style: bold;
+    color: #f5eee1;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    text-align: center;
+  }
+
+  .card-container {
+    height: 50%;
+    width: 100%;
+    align-items: center;
+    justify-content: space-evenly;
+    display: flex;
+    gap: clamp(18px, 3vw, 44px);
+    padding: 0 24px;
+    max-width: 1160px;
+    
+  }
+
+  .card-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+    height: 100%;
+  }
+
+  .card-text {
+  color: rgba(238, 233, 232, 0.78);
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  text-transform: capitalize;
+    }
+
+  /* Sobre */
+  .sobre {
+    position: relative;
+    width: min(85vw, 340px);
+    aspect-ratio: 8 / 5;
+    border: 0;
+    background: var(--interior);
+    cursor: pointer;
+    perspective: 900px;
+    transition: opacity .4s, transform .4s;
+    box-shadow: 0 0 50px 5px rgba(0,0,0,0.3);
+  }
+  .sobre:focus-visible { outline: 3px solid #fff; outline-offset: 6px; }
+  .sobre span { position: absolute; display: block; }
+
+  .hoja {
+    left: 6%; right: 6%; top: 6%; bottom: 6%;
+    background: var(--papel);
+    z-index: 2;
+    transition: transform .5s ease;
+  }
+  .frente {
+  inset: 0;
+  z-index: 3;
+  background: var(--sobre);
+  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+}
+
+.frente::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sobre-lado);
+  clip-path: polygon(0 0, 50% 55%, 0 100%, 100% 100%, 50% 55%, 100% 0, 100% 100%, 0 100%);
+  opacity: .7;
+}
+  .solapa {
+  top: 0; left: 0;
+  width: 100%; height: 60%;
+  z-index: 4;
+  background: var(--solapa);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top;
+  transition: transform .5s ease .4s, z-index 0s .6s;
+}
+.sello {
+  top: 55%; left: 50%;
+  width: 54px; height: 54px;
+  margin: -27px 0 0 -27px;
+  border-radius: 50%;
+  background: var(--sello);
+  color: #fff;
+  font-size: 26px;
+  line-height: 52px;
+  z-index: 5;
+  box-shadow: 0 3px 6px #0005;
+  transition: opacity .2s .5s, transform .25s ease;
+}
+
+.sello:hover {
+  transform: scale(1.08);
+  cursor: pointer;
+}
+
+  /* Animación al abrir */
+  .abierto .solapa {
+  transform: rotateX(180deg);
+  z-index: 1;
+  transition: transform .5s ease, z-index 0s .25s;
+}
+.abierto .sello { opacity: 0; transition-delay: 0s; }
+.abierto .hoja { transform: translateY(-65%); transition-delay: .5s; }
+.oculto { opacity: 0; transform: translateY(80px); pointer-events: none; }
+
+  /* Papel con el texto */
+  .papel {
+    position: fixed;
+    top: 50%; left: 50%;
+    width: min(90vw, 500px);
+    max-height: 85vh;
+    max-height: 85dvh;
+    overflow-y: auto;
+    padding: 40px 30px 24px;
+    background: var(--papel);
+    color: var(--tinta);
+    box-shadow: 0 20px 50px #0006;
+    font-size: 1.15rem;
+    line-height: 1.7;
+    transform: translate(-50%, -40%) scale(.6);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform .5s ease, opacity .5s, visibility .5s;
+    z-index: 10;
+  }
+  .papel.visible {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+    visibility: visible;
+  }
+  .texto { white-space: pre-line; overflow-wrap: break-word; }
+  .cerrar {
+    display: block;
+    margin: 28px auto 0;
+    padding: 8px 22px;
+    border: 1px solid var(--sello);
+    border-radius: 20px;
+    background: none;
+    color: var(--sello);
+    font: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: 0s !important; transition-delay: 0s !important; }
+  }
+
+    /* RESPONSIVE */
+/* ===== Responsivo ===== */
+body {
+  justify-content: center;
+  gap: clamp(24px, 7vh, 80px);
+  padding: 24px 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* Títulos: dejan de encimarse y crecen según la pantalla */
+.background { position: static; }
+
+.background .under-title {
+  position: static;
+  order: -1;               /* la frase queda arriba del nombre */
+  font-size: clamp(1.5rem, min(6vw, 6vh), 43px);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.background .name {
+  font-size: min(25vw, 32vh, 340px);
+  line-height: 1.1;
+}
+
+/* Las tres cartas */
+.card-container {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  height: auto;
+  padding: 0;
+}
+
+.card-column { height: auto; width: 100%; }
+.card { width: 100%; max-width: 340px; }
+
+.sobre {
+  display: block;
+  width: 100%;
+  container-type: inline-size;
+}
+
+/* El sello se ajusta al tamaño del sobre */
+.sello {
+  width: clamp(36px, 16cqi, 54px);
+  height: clamp(36px, 16cqi, 54px);
+  margin: 0;
+  translate: -50% -50%;
+  display: grid !important;
+  place-items: center;
+  font-size: clamp(18px, 8cqi, 26px);
+  line-height: 1;
+}
+
+.papel {
+  padding: clamp(24px, 6vw, 40px) clamp(20px, 5vw, 30px) 24px;
+  font-size: clamp(1rem, 4vw, 1.15rem);
+  overscroll-behavior: contain;
+}
+
+/* Celular vertical: una carta debajo de otra */
+@media (max-width: 650px) {
+  .card-container {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .card { max-width: min(72vw, 300px); }
+}
+
+/* Celular horizontal: todo más compacto */
+@media (orientation: landscape) and (max-height: 500px) {
+  body { gap: 16px; padding-block: 12px; }
+  .background .name { font-size: 24vh; }
+  .background .under-title { font-size: 1.3rem; }
+  .card { max-width: 210px; }
+}
+
+</style>
+</head>
+<body>
+    <div class="nieve" id="nieve" aria-hidden="true"></div>
+
+    <div class="background">
+        <h1 class="name">Constanza</h1>
+        <h3 class="under-title">El universo me ha dado un regalo enorme</h3>
+    </div>
+
+    <div class="card-container">
+        <div class="card-column">
+            <div class="card">
+                <button class="sobre" aria-label="Abrir la carta">
+                    <span class="hoja"></span>
+                    <span class="frente"></span>
+                    <span class="solapa"></span>
+                    <span class="sello">♥</span>
+                  </button>
+                
+                  <article class="papel">
+                    <div class="texto">...</div>
+                    <button class="cerrar">Cerrar carta</button>
+                  </article>
+            </div>
+            <div class="card-text">
+                Me gustas
+            </div>
+        </div>
+
+        <div class="card-column">
+            <div class="card">
+                <button class="sobre sobre2" aria-label="Abrir la carta">
+                    <span class="hoja"></span>
+                    <span class="frente"></span>
+                    <span class="solapa"></span>
+                    <span class="sello">♥</span>
+                  </button>
+                
+                  <article class="papel">
+                    <div class="texto">...</div>
+                    <button class="cerrar">Cerrar carta</button>
+                  </article>
+            </div>
+            <div class="card-text">
+                Mi suerte
+            </div>
+        </div>
+
+        <div class="card-column">
+            <div class="card sobre3">
+                <button class="sobre" aria-label="Abrir la carta">
+                    <span class="hoja"></span>
+                    <span class="frente"></span>
+                    <span class="solapa"></span>
+                    <span class="sello">♥</span>
+                  </button>
+                
+                  <article class="papel">
+                    <div class="texto">...</div>
+                    <button class="cerrar">Cerrar carta</button>
+                  </article>
+            </div>
+            <div class="card-text">
+                Mi deseo
+            </div>
+        </div>
+        
+
+    </div>
+
+  
+
+<script>
+  document.querySelectorAll('.card').forEach(card => {
+    const sobre = card.querySelector('.sobre');
+    const papel = card.querySelector('.papel');
+    const cerrar = card.querySelector('.cerrar');
+    let espera;
+
+    sobre.addEventListener('click', () => {
+      sobre.classList.add('abierto');
+      clearTimeout(espera);
+      espera = setTimeout(() => {
+        sobre.classList.add('oculto');
+        papel.classList.add('visible');
+        papel.scrollTop = 0;
+      }, 1200);
+    });
+
+    cerrar.addEventListener('click', () => {
+      papel.classList.remove('visible');
+      sobre.classList.remove('oculto');
+      clearTimeout(espera);
+      espera = setTimeout(() => sobre.classList.remove('abierto'), 400);
+    });
+  });
+
+  const nieve = document.getElementById('nieve');
+
+    for (let n = 0; n < 62; n++) {
+      const p = document.createElement('i');
+      const tam = 2 + Math.random() * 3;
+      const duracion = 10 + Math.random() * 12;
+
+      p.style.width = p.style.height = tam + 'px';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.opacity = 0.3 + Math.random() * 0.5;
+      p.style.animationDuration = duracion + 's';
+      p.style.animationDelay = -Math.random() * duracion + 's';
+      nieve.appendChild(p);
+    }
+
+</script>
+</body>
+</html>
